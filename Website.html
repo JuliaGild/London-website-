@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>London Guide</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #f7f8fc, #eef1f7);
+      color: #111;
+    }
+
+    h1 {
+      text-align: center;
+      padding: 20px;
+      font-weight: 600;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 16px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.06);
+      overflow-y: auto;
+      max-height: 80vh;
+    }
+
+    .item {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #e6e8ef;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .item:hover {
+      background: #f3f5ff;
+      border-color: #c7ccff;
+    }
+
+    .item.active {
+      background: #eef0ff;
+      border-color: #9aa4ff;
+    }
+
+    .tag {
+      font-size: 12px;
+      color: #666;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 12px;
+    }
+
+    .map-wrapper {
+      height: 80vh;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .map-wrapper {
+        height: 400px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>London Guide</h1>
+
+<div class="app">
+  <!-- NEIGHBORHOODS -->
+  <div class="panel" id="areas"></div>
+
+  <!-- CATEGORIES -->
+  <div class="panel" id="categories"></div>
+
+  <!-- MAP -->
+  <div class="panel map-wrapper">
+    <iframe id="map"></iframe>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_ZOOM = 12; // 👈 THIS IS THE FIX
+
+  const AREAS = [
+    { name: "Soho", vibe: "Food + nightlife" },
+    { name: "Shoreditch", vibe: "Street art & creative" },
+    { name: "Notting Hill", vibe: "Colorful & cute" },
+    { name: "Kensington", vibe: "Museums & elegance" },
+    { name: "Covent Garden", vibe: "Central & lively" },
+    { name: "South Bank", vibe: "Riverside walks" },
+    { name: "Greenwich", vibe: "Historic & scenic" }
+  ];
+
+  const CATEGORIES = [
+    "Coffee",
+    "Brunch",
+    "Lunch",
+    "Dinner",
+    "Italian",
+    "Bakeries",
+    "Dessert",
+    "Pubs",
+    "Cocktails",
+    "Wine Bars",
+    "Pilates",
+    "Yoga",
+    "Barre",
+    "Spin",
+    "Gyms",
+    "Running routes",
+    "Spa"
+  ];
+
+  const areasEl = document.getElementById("areas");
+  const categoriesEl = document.getElementById("categories");
+  const mapEl = document.getElementById("map");
+
+  let selectedArea = "Soho";
+  let selectedCategory = "Italian";
+
+  function mapURL(query) {
+    return `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=${DEFAULT_ZOOM}&output=embed`;
+  }
+
+  function updateMap() {
+    const search = `${selectedCategory} in ${selectedArea} London`;
+    mapEl.src = mapURL(search);
+  }
+
+  function renderAreas() {
+    areasEl.innerHTML = "";
+    AREAS.forEach(area => {
+      const div = document.createElement("div");
+      div.className = "item" + (area.name === selectedArea ? " active" : "");
+      div.innerHTML = `<strong>${area.name}</strong><div class="tag">${area.vibe}</div>`;
+      div.onclick = () => {
+        selectedArea = area.name;
+        renderAreas();
+        updateMap();
+      };
+      areasEl.appendChild(div);
+    });
+  }
+
+  function renderCategories() {
+    categoriesEl.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const div = document.createElement("div");
+      div.className = "item" + (cat === selectedCategory ? " active" : "");
+      div.textContent = cat;
+      div.onclick = () => {
+        selectedCategory = cat;
+        renderCategories();
+        updateMap();
+      };
+      categoriesEl.appendChild(div);
+    });
+  }
+
+  renderAreas();
+  renderCategories();
+  updateMap();
+</script>
+
+</body>
+</html>
